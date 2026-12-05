@@ -1,34 +1,369 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>campus-note-deck</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>복습노트·문제지 앱</title>
 <style>
-  body { margin:0; font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:#fff; color:#111; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; text-align:center; }
-  .icon { width:120px; height:120px; background:#4f46e5; border-radius:28px; display:flex; align-items:center; justify-content:center; font-size:64px; box-shadow:0 8px 24px rgba(0,0,0,0.15); }
-  h1 { margin:24px 0 8px; font-size:28px; font-weight:900; }
-  p { opacity:0.6; font-size:14px; }
-  .badge { margin-top:16px; padding:6px 12px; background:#4f46e5; color:#fff; border-radius:999px; font-size:12px; font-weight:700; }
+:root{--ink:#222;--sub:#666;--line:#c9c4b8;--bg:#faf8f3;--accent:#2f5d50;--ok:#2f6f3e;--ng:#a33a2f;--blank:#eadfc4}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.7 "Pretendard","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;gap:0;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header h1{font-size:15px;margin:0;padding:10px 16px;border-right:1px solid var(--line)}
+header button{border:0;border-right:1px solid var(--line);background:#fff;padding:10px 16px;cursor:pointer;font:inherit}
+header button.on{background:var(--accent);color:#fff}
+main{max-width:980px;margin:0 auto;padding:18px 16px 80px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+button.b,select,input.t,textarea{font:inherit;border:1px solid var(--line);background:#fff;padding:4px 10px;color:var(--ink)}
+button.b{cursor:pointer}button.b:hover{background:#efece3}button.b.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+textarea{width:100%;min-height:140px;font-family:monospace;font-size:13px}
+.muted{color:var(--sub);font-size:13px}
+h2.sec{font-size:17px;margin:26px 0 6px;padding:2px 0 2px 10px;border-left:4px solid var(--accent)}
+.li{padding-left:calc(var(--l)*1.6em + 1em);text-indent:-1em;margin:1px 0}.li:before{content:"· ";color:var(--sub)}
+input.bl{font:inherit;border:0;border-bottom:1.5px solid var(--ink);background:var(--blank);text-align:center;padding:0 2px;color:var(--accent);outline:0;min-width:3em}
+input.bl.ok{background:#d9ecd9;color:var(--ok)}input.bl.ng{background:#f3d6d2;color:var(--ng)}
+table.nt{border-collapse:collapse;margin:8px 0;width:100%}table.nt th,table.nt td{border:1px solid var(--line);padding:4px 8px;vertical-align:top}table.nt th{background:#efece3}
+.edit input.t{width:100%;margin:1px 0}.edit .row{display:flex;gap:4px;align-items:center}.edit .row input.t{flex:1}
+.q{border:1px solid var(--line);background:#fff;padding:12px 16px;margin:12px 0}
+.q .no{font-weight:700;color:var(--accent)}
+.opt{display:block;padding:3px 6px;cursor:pointer}.opt:hover{background:#f1eee5}
+.opt.pick{background:#e3ede7}.opt.right{background:#d9ecd9}.opt.wrong{background:#f3d6d2}
+.exp{margin-top:8px;padding:8px 10px;background:#f4f1e8;border-left:3px solid var(--accent);font-size:14px}
+.msg-ok{color:var(--ok);font-weight:700}.msg-ng{color:var(--ng);font-weight:700}
+.exam{display:grid;grid-template-columns:1fr 210px;gap:18px;align-items:start}
+.omr{position:sticky;top:56px;border:1px solid var(--ink);background:#fff;padding:8px;max-height:calc(100vh - 70px);overflow:auto}
+.omr .r{display:flex;align-items:center;gap:3px;margin:2px 0;font-size:12px}.omr .r b{width:24px;text-align:right;margin-right:3px}
+.bub{width:20px;height:20px;border:1px solid var(--ink);border-radius:50%;font-size:11px;line-height:18px;text-align:center;cursor:pointer;user-select:none}
+.bub.on{background:var(--ink);color:#fff}.bub.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.bub.ng{background:var(--ng);color:#fff;border-color:var(--ng)}
+.lint li{margin:3px 0}.lint .w{color:var(--ng)}
+.score{font-size:20px;font-weight:700;margin:10px 0}
+@media(max-width:760px){.exam{grid-template-columns:1fr}.omr{position:static}}
+/* print */
+.print-only{display:none}
+@media print{header,.bar,.noprint{display:none!important}body{background:#fff}main{max-width:none;padding:0}
+ input.bl{background:none;color:#000}.pb-blank input.bl{color:transparent}.pb-ans input.bl{color:#000}
+ h2.sec{break-after:avoid}.li,table.nt tr{break-inside:avoid}}
 </style>
-<link rel="manifest" href="./manifest.json?v=9.2.9-1796458901433">
-<link rel="apple-touch-icon" href="./apple-touch-icon.png?v=9.2.9-1796458901433">
-<meta name="theme-color" content="#10b981">
-<meta name="apple-mobile-web-app-title" content="campus-note-deck">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=9.2.9-1796458901433">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=9.2.9-1796458901433">
 </head>
 <body>
-<div class="icon">📚</div>
-<h1>campus-note-deck</h1>
-<p>AI가 생성한 PWA 앱 - v9.2.9</p>
-<div class="badge">#4f46e5 📚</div>
+<header>
+  <h1>복습노트·문제지</h1>
+  <button data-tab="note" class="on">노트</button>
+  <button data-tab="quiz">문제 풀기</button>
+  <button data-tab="lint">검사</button>
+  <button data-tab="data">데이터</button>
+</header>
+<main id="app"></main>
+
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').then(r=>console.log('SW ok', r.scope)).catch(e=>console.log('SW fail', e)));
+/* ================= 데이터 구조 =================
+ 노트: {id,title,items:[ {k:'h2',l:0,s:[seg]} | {k:'li',l:0,s:[seg]} | {k:'tbl',head:[str],rows:[[ [seg] ]]} ]}
+   seg = ['t',글,''] (일반)  /  ['b',정답,'대체답1|대체답2'] (빈칸)
+ 문제은행: { "1":{mc:[],ms:[],ox:[],sa:[]}, ... }
+   mc {s,q,o:[5개],a:정답index,e}  ms {…,a:[index…]}  ox {s,q,a:'O'|'X',e}  sa {s,q,a:'정답'|[정답…],e}
+ 프로젝트: {notes:[노트], bank:{…}, wrong:{문제id:1}, prog:{노트id:{입력값}}}
+*/
+const KEY='studyapp.v1';
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const norm=s=>String(s).replace(/\s+/g,'').toLowerCase();
+
+let P=(()=>{try{return Object.assign({notes:[],bank:{},wrong:{},prog:{}},JSON.parse(localStorage[KEY]))}catch{return {notes:[],bank:{},wrong:{},prog:{}}}})();
+const save=()=>{localStorage[KEY]=JSON.stringify(P)};
+
+/* ---------- 마크업 변환: {{정답|대체답}} ---------- */
+const toMk=s=>s.map(x=>x[0]==='b'?'{{'+[x[1],...(x[2]?x[2].split('|'):[])].join('|')+'}}':x[1]).join('');
+function fromMk(t){const out=[];let last=0;
+  t.replace(/\{\{(.+?)\}\}/g,(m,a,i)=>{if(i>last)out.push(['t',t.slice(last,i),'']);
+    const p=a.split('|').map(x=>x.trim());out.push(p.length>1?['b',p[0],p.slice(1).join('|')]:['b',p[0]]);last=i+m.length;return m});
+  if(last<t.length)out.push(['t',t.slice(last),'']);return out}
+const plain=s=>s.map(x=>x[1]).join('');
+const hasBlank=s=>s.some(x=>x[0]==='b');
+
+/* ---------- 상태 ---------- */
+const ui={tab:'note',noteId:null,mode:'practice',sec:-1,quiz:null,printMode:'blank'};
+const curNote=()=>P.notes.find(n=>n.id===ui.noteId)||P.notes[0];
+
+/* ---------- 가져오기 / 내보내기 ---------- */
+function importObj(obj,name){
+  if(obj&&obj.notes&&obj.bank!==undefined){ // 프로젝트 전체
+    obj.notes.forEach(n=>{n.id=n.id||uid()});P=Object.assign(P,obj);return '프로젝트 불러옴'}
+  if(obj&&Array.isArray(obj.items)){
+    const n={id:uid(),title:obj.title||name||'새 노트',items:obj.items};P.notes.push(n);ui.noteId=n.id;return '노트 추가: '+n.title}
+  if(obj&&typeof obj==='object'&&Object.values(obj).every(v=>v&&(v.mc||v.ms||v.ox||v.sa))){
+    let c=0;for(const [k,v] of Object.entries(obj)){P.bank[k]={mc:[],ms:[],ox:[],sa:[],...v};c++}return '문제은행 '+c+'개 단원 병합'}
+  throw new Error('알 수 없는 JSON 형식');
 }
+async function importFiles(files){const msgs=[];
+  for(const f of files){try{msgs.push(f.name+' → '+importObj(JSON.parse(await f.text()),f.name.replace(/\.json$/i,'')))}catch(e){msgs.push(f.name+' → 실패: '+e.message)}}
+  save();return msgs}
+function download(name,obj){const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,1)],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+
+/* ================= 노트 ================= */
+function blankHTML(s,mode){
+  if(s[0]==='t')return esc(s[1]);
+  const alts=[s[1],...(s[2]?s[2].split('|'):[])];
+  const w=Math.max(3,s[1].length*1.15+1.5);
+  if(mode==='print')return `<input class="bl" readonly value="${esc(s[1])}" style="width:${w}em" data-a="${esc(alts.join('|'))}">`;
+  return `<input class="bl" data-a="${esc(alts.join('|'))}" style="width:${w}em" autocomplete="off">`}
+
+function renderNote(){
+  const n=curNote();if(!n)return '<p class="muted">노트가 없습니다. "데이터" 탭에서 노트 JSON을 불러오세요.</p>';
+  const secs=[];n.items.forEach((it,i)=>{if(it.k==='h2')secs.push([i,plain(it.s)])});
+  const editing=ui.mode==='edit';
+  let h=`<div class="bar noprint">
+    <select id="noteSel">${P.notes.map(x=>`<option value="${x.id}" ${x.id===n.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select>
+    <select id="secSel"><option value="-1">전체 섹션</option>${secs.map(([i,t],k)=>`<option value="${k}" ${k===ui.sec?'selected':''}>${esc(t)}</option>`).join('')}</select>
+    <button class="b ${ui.mode==='practice'?'pri':''}" data-mode="practice">연습</button>
+    <button class="b ${editing?'pri':''}" data-mode="edit">편집</button>
+    ${editing?'':`<button class="b" id="chk">채점</button><button class="b" id="rev">정답 보기</button><button class="b" id="clr">초기화</button><span id="sc" class="muted"></span>`}
+    <span style="flex:1"></span>
+    <select id="pm"><option value="blank">인쇄: 빈칸</option><option value="ans" ${ui.printMode==='ans'?'selected':''}>인쇄: 정답</option></select>
+    <button class="b" id="prt">인쇄 / PDF 저장</button>
+  </div>`;
+  const from=ui.sec<0?0:secs[ui.sec][0];
+  const to=ui.sec<0||ui.sec+1>=secs.length?n.items.length:secs[ui.sec+1][0];
+  h+=`<div id="noteBody" class="${editing?'edit':''} pb-${ui.printMode}"><h1 style="font-size:20px">${esc(n.title)}</h1>`;
+  for(let i=from;i<to;i++){const it=n.items[i];
+    if(editing){
+      if(it.k==='h2')h+=`<div class="row"><b>H2</b><input class="t" data-i="${i}" value="${esc(toMk(it.s))}"><button class="b" data-act="del" data-i="${i}">삭제</button></div>`;
+      else if(it.k==='li')h+=`<div class="row" style="margin-left:${it.l*22}px"><button class="b" data-act="out" data-i="${i}">◀</button><button class="b" data-act="in" data-i="${i}">▶</button>
+        <input class="t" data-i="${i}" value="${esc(toMk(it.s))}"><button class="b" data-act="add" data-i="${i}">+행</button><button class="b" data-act="del" data-i="${i}">삭제</button></div>`;
+      else h+=`<table class="nt"><tr>${it.head.map((x,c)=>`<th><input class="t" data-i="${i}" data-h="${c}" value="${esc(x)}"></th>`).join('')}</tr>
+        ${it.rows.map((r,ri)=>`<tr>${r.map((cell,c)=>`<td><input class="t" data-i="${i}" data-r="${ri}" data-c="${c}" value="${esc(toMk(cell))}"></td>`).join('')}</tr>`).join('')}</table>`;
+    }else{
+      if(it.k==='h2')h+=`<h2 class="sec">${it.s.map(s=>blankHTML(s,'print')).join('')}</h2>`.replace(/<input[^>]*value="([^"]*)"[^>]*>/g,'$1');
+      else if(it.k==='li')h+=`<div class="li" style="--l:${it.l}">${it.s.map(s=>blankHTML(s)).join('')}</div>`;
+      else h+=`<table class="nt"><tr>${it.head.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${it.rows.map(r=>`<tr>${r.map(cell=>`<td>${cell.map(s=>blankHTML(s)).join('')}</td>`).join('')}</tr>`).join('')}</table>`;
+    }}
+  return h+'</div>';
+}
+function bindNote(){
+  const n=curNote();if(!n)return;
+  $('#noteSel').onchange=e=>{ui.noteId=e.target.value;ui.sec=-1;draw()};
+  $('#secSel').onchange=e=>{ui.sec=+e.target.value;draw()};
+  $$('[data-mode]').forEach(b=>b.onclick=()=>{ui.mode=b.dataset.mode;draw()});
+  $('#pm').onchange=e=>{ui.printMode=e.target.value;$('#noteBody').className=(ui.mode==='edit'?'edit ':'')+'pb-'+ui.printMode};
+  $('#prt').onclick=()=>{
+    // 인쇄 시에는 입력칸 값을 정답/빈칸 기준으로 맞춘다
+    $$('#noteBody input.bl').forEach(i=>{i.dataset.keep=i.value;i.value=ui.printMode==='ans'?i.dataset.a.split('|')[0]:''});
+    window.print();
+    $$('#noteBody input.bl').forEach(i=>{i.value=i.dataset.keep||''})};
+  if(ui.mode==='edit'){
+    $('#noteBody').addEventListener('change',e=>{const t=e.target,i=+t.dataset.i;if(isNaN(i))return;const it=n.items[i];
+      if(t.dataset.h!==undefined)it.head[+t.dataset.h]=t.value;
+      else if(t.dataset.r!==undefined)it.rows[+t.dataset.r][+t.dataset.c]=fromMk(t.value);
+      else it.s=fromMk(t.value);
+      save()});
+    $('#noteBody').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const i=+b.dataset.i,a=b.dataset.act,it=n.items[i];
+      if(a==='del'&&confirm('이 항목을 삭제할까요?'))n.items.splice(i,1);
+      else if(a==='add')n.items.splice(i+1,0,{k:'li',l:it.l,s:[['t','','']]});
+      else if(a==='in')it.l=Math.min(4,it.l+1);else if(a==='out')it.l=Math.max(0,it.l-1);
+      save();draw()});
+    return}
+  // 연습 모드: 입력값 자동 저장 + 채점
+  const prog=P.prog[n.id]=P.prog[n.id]||{};
+  const inputs=$$('#noteBody input.bl');
+  inputs.forEach((inp,k)=>{
+    const key=(ui.sec)+':'+k;if(prog[key])inp.value=prog[key];
+    inp.oninput=()=>{prog[key]=inp.value;inp.classList.remove('ok','ng');save()};
+    inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();(inputs[k+1]||inp).focus()}};
+  });
+  const check=inp=>{const ok=inp.dataset.a.split('|').some(a=>norm(a)===norm(inp.value));
+    inp.classList.toggle('ok',ok&&inp.value!=='');inp.classList.toggle('ng',!ok);return ok};
+  $('#chk').onclick=()=>{let ok=0;inputs.forEach(i=>{if(check(i))ok++});$('#sc').textContent=`${ok} / ${inputs.length}`};
+  $('#rev').onclick=()=>inputs.forEach(i=>{i.value=i.dataset.a.split('|')[0];i.classList.add('ok');i.classList.remove('ng')});
+  $('#clr').onclick=()=>{inputs.forEach(i=>{i.value='';i.classList.remove('ok','ng')});for(const k in prog)delete prog[k];save();$('#sc').textContent=''};
+}
+
+/* ================= 문제 풀이 ================= */
+const TYPES={mc:'객관식',ms:'복수선택',ox:'OX',sa:'단답형'};
+const flat=()=>{const out=[];for(const [chap,v] of Object.entries(P.bank))for(const t of Object.keys(TYPES))(v[t]||[]).forEach((q,i)=>out.push({...q,t,chap,id:`${chap}:${t}:${i}`}));return out};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const saList=q=>(Array.isArray(q.a)?q.a:[q.a]).flatMap(x=>String(x).split('|'));
+function isRight(q,sel){
+  if(sel===undefined||sel===null||sel==='')return false;
+  if(q.t==='mc')return sel===q.a;
+  if(q.t==='ms')return Array.isArray(sel)&&sel.length===q.a.length&&[...sel].sort().join()===[...q.a].sort().join();
+  if(q.t==='ox')return sel===q.a;
+  return saList(q).some(a=>norm(a)===norm(sel))}
+const ansText=q=>q.t==='mc'?`${'①②③④⑤'[q.a]} ${q.o[q.a]}`:q.t==='ms'?q.a.map(i=>'①②③④⑤'[i]).join(' '):q.t==='ox'?q.a:saList(q).join(' / ');
+
+function renderQuizSetup(){
+  const chaps=Object.keys(P.bank);
+  if(!chaps.length)return '<p class="muted">문제은행이 없습니다. "데이터" 탭에서 bank JSON을 불러오세요.</p>';
+  const wrongN=Object.keys(P.wrong).length;
+  return `<div class="bar" style="display:block">
+   <p><b>범위</b> ${chaps.map(c=>`<label><input type="checkbox" class="chap" value="${esc(c)}" checked> ${esc(c)}단원</label>`).join(' &nbsp;')}</p>
+   <p><b>유형</b> ${Object.entries(TYPES).map(([k,v])=>`<label><input type="checkbox" class="typ" value="${k}" checked> ${v}</label>`).join(' &nbsp;')}</p>
+   <p><b>방식</b> <label><input type="radio" name="qm" value="practice" checked> 연습(한 문제씩, 첫 오답은 정답 가리고 한 번 더)</label>
+      &nbsp;<label><input type="radio" name="qm" value="exam"> 시험(OMR 답안지)</label></p>
+   <p><label><input type="checkbox" id="onlyWrong"> 오답만 (${wrongN}문항)</label>
+      &nbsp;<label><input type="checkbox" id="shuf" checked> 섞기</label>
+      &nbsp;문항 수 <input class="t" id="cnt" type="number" min="1" value="20" style="width:70px"></p>
+   <button class="b pri" id="go">시작</button></div>`}
+function bindQuizSetup(){const go=$('#go');if(!go)return;
+  go.onclick=()=>{
+    const chaps=$$('.chap:checked').map(x=>x.value),typs=$$('.typ:checked').map(x=>x.value);
+    let list=flat().filter(q=>chaps.includes(q.chap)&&typs.includes(q.t));
+    if($('#onlyWrong').checked)list=list.filter(q=>P.wrong[q.id]);
+    if($('#shuf').checked)list=shuffle(list);
+    list=list.slice(0,Math.max(1,+$('#cnt').value||20));
+    if(!list.length)return alert('조건에 맞는 문제가 없습니다.');
+    ui.quiz={list,i:0,mode:$('[name=qm]:checked').value,ans:{},tries:0,state:'ask',graded:false,tally:{ok:0,ng:0}};draw()}}
+
+function qBody(q,sel,reveal,mark){ // 문제 본문 (선택지 포함)
+  let h=`<div><span class="no">${esc(q.s||q.chap)}</span> <span class="muted">[${TYPES[q.t]}]</span> ${esc(q.q)}</div>`;
+  const cls=i=>{const c=['opt'];if(sel!==undefined&&(q.t==='ms'?sel.includes(i):sel===i))c.push('pick');
+    if(reveal){if(q.t==='mc'&&i===q.a)c.push('right');if(q.t==='ms'&&q.a.includes(i))c.push('right');
+      if(mark&&c.includes('pick')&&!c.includes('right'))c.push('wrong')}return c.join(' ')};
+  if(q.t==='mc')h+=q.o.map((o,i)=>`<label class="${cls(i)}"><input type="radio" name="o_${esc(q.id)}" data-v="${i}" ${sel===i?'checked':''}> ${'①②③④⑤'[i]} ${esc(o)}</label>`).join('');
+  if(q.t==='ms')h+=q.o.map((o,i)=>`<label class="${cls(i)}"><input type="checkbox" data-v="${i}" ${sel&&sel.includes(i)?'checked':''}> ${'①②③④⑤'[i]} ${esc(o)}</label>`).join('');
+  if(q.t==='ox')h+=['O','X'].map(v=>`<label class="opt ${sel===v?'pick':''} ${reveal&&q.a===v?'right':''}"><input type="radio" name="o_${esc(q.id)}" data-v="${v}" ${sel===v?'checked':''}> ${v}</label>`).join('');
+  if(q.t==='sa')h+=`<input class="t sa" data-id="${esc(q.id)}" value="${esc(sel||'')}" placeholder="정답 입력" style="width:260px;margin-top:6px">`;
+  return h}
+function readSel(q,root){
+  if(q.t==='mc')return (r=>r?+r.dataset.v:undefined)($('input[type=radio]:checked',root));
+  if(q.t==='ox')return (r=>r?r.dataset.v:undefined)($('input[type=radio]:checked',root));
+  if(q.t==='ms')return $$('input[type=checkbox]:checked',root).map(x=>+x.dataset.v);
+  return $('input.sa',root).value}
+function recordWrong(q,ok,first){if(!ok)P.wrong[q.id]=1;else if(first&&P.wrong[q.id])delete P.wrong[q.id];save()}
+
+function renderQuiz(){
+  const Z=ui.quiz;if(!Z)return renderQuizSetup();
+  if(Z.mode==='exam')return renderExam();
+  if(Z.i>=Z.list.length)return `<div class="score">끝 — 정답 ${Z.tally.ok} / ${Z.list.length}</div><button class="b pri" id="again">처음으로</button>`;
+  const q=Z.list[Z.i];
+  const reveal=Z.state==='done';
+  let h=`<div class="bar"><span>${Z.i+1} / ${Z.list.length}</span><span class="muted">정답 ${Z.tally.ok} · 오답 ${Z.tally.ng}</span><span style="flex:1"></span><button class="b" id="quit">그만하기</button></div>
+   <div class="q" id="qbox">${qBody(q,Z.sel,reveal,reveal)}`;
+  if(Z.state==='retry')h+=`<p class="msg-ng">틀렸습니다. 정답을 가리고 한 번 더 풀어보세요.</p>`;
+  if(Z.state==='done')h+=`<p class="${Z.lastOk?'msg-ok':'msg-ng'}">${Z.lastOk?'정답':'오답'} — 정답: ${esc(ansText(q))}</p><div class="exp">${esc(q.e||'')}</div>`;
+  h+=`<p>${Z.state==='done'?'<button class="b pri" id="next">다음</button>':'<button class="b pri" id="sub">제출</button>'}</p></div>`;
+  return h}
+function bindQuiz(){
+  const Z=ui.quiz;if(!Z){bindQuizSetup();return}
+  if($('#again'))$('#again').onclick=()=>{ui.quiz=null;draw()};
+  if($('#quit'))$('#quit').onclick=()=>{ui.quiz=null;draw()};
+  if(Z.mode==='exam')return bindExam();
+  const q=Z.list[Z.i];if(!q)return;
+  const box=$('#qbox');
+  const sub=$('#sub');
+  if(sub)sub.onclick=()=>{
+    const sel=readSel(q,box);const ok=isRight(q,sel);Z.sel=sel;
+    if(ok){Z.tally.ok++;Z.lastOk=true;Z.state='done';recordWrong(q,true,Z.tries===0)}
+    else if(Z.tries===0){Z.tries=1;Z.state='retry';Z.sel=undefined;recordWrong(q,false)}
+    else{Z.tally.ng++;Z.lastOk=false;Z.state='done';recordWrong(q,false)}
+    draw()};
+  if($('#next'))$('#next').onclick=()=>{Z.i++;Z.tries=0;Z.state='ask';Z.sel=undefined;draw()};
+  const sa=$('input.sa',box);if(sa){sa.focus();sa.onkeydown=e=>{if(e.key==='Enter'&&$('#sub'))$('#sub').click()}}
+}
+
+/* ---------- 시험 / OMR ---------- */
+function omrRow(q,i,Z){
+  const sel=Z.ans[q.id];let bubs='';
+  const st=(v,isAns)=>{let c='bub';const on=q.t==='ms'?sel&&sel.includes(v):sel===v;if(on)c+=' on';
+    if(Z.graded){if(isAns)c+=' ok';else if(on)c+=' ng'}return `<span class="${c}" data-q="${esc(q.id)}" data-v="${v}">${typeof v==='number'?v+1:v}</span>`};
+  if(q.t==='mc'||q.t==='ms')for(let k=0;k<5;k++)bubs+=st(k,Z.graded&&(q.t==='mc'?q.a===k:q.a.includes(k)));
+  else if(q.t==='ox')bubs+=st('O',Z.graded&&q.a==='O')+st('X',Z.graded&&q.a==='X');
+  else bubs=`<span class="muted">${Z.graded?esc(ansText(q)):(sel?'입력됨':'—')}</span>`;
+  return `<div class="r"><b>${i+1}</b>${bubs}</div>`}
+function renderExam(){
+  const Z=ui.quiz;
+  let h=`<div class="bar"><span>시험 ${Z.list.length}문항</span><span style="flex:1"></span>
+    ${Z.graded?'<button class="b" id="again">처음으로</button>':'<button class="b pri" id="grade">채점</button><button class="b" id="quit">그만하기</button>'}</div>`;
+  if(Z.graded){const ok=Z.list.filter(q=>isRight(q,Z.ans[q.id])).length;h+=`<div class="score">${ok} / ${Z.list.length} (${Math.round(ok/Z.list.length*100)}점)</div>`}
+  h+=`<div class="exam"><div>`;
+  Z.list.forEach((q,i)=>{const sel=Z.ans[q.id];const ok=Z.graded&&isRight(q,sel);
+    h+=`<div class="q" data-qid="${esc(q.id)}"><b>${i+1}.</b> ${qBody(q,sel,Z.graded,Z.graded)}
+      ${Z.graded?`<p class="${ok?'msg-ok':'msg-ng'}">${ok?'정답':'오답'} — 정답: ${esc(ansText(q))}</p><div class="exp">${esc(q.e||'')}</div>`:''}</div>`});
+  h+=`</div><div class="omr"><b>OMR</b>${Z.list.map((q,i)=>omrRow(q,i,Z)).join('')}</div></div>`;
+  return h}
+function bindExam(){
+  const Z=ui.quiz;
+  const setAns=(q,v)=>{if(Z.graded)return;
+    if(q.t==='ms'){const s=new Set(Z.ans[q.id]||[]);s.has(v)?s.delete(v):s.add(v);Z.ans[q.id]=[...s].sort()}else Z.ans[q.id]=v;
+    const y=scrollY;draw();scrollTo(0,y)};
+  $$('.omr .bub').forEach(b=>b.onclick=()=>{const q=Z.list.find(x=>x.id===b.dataset.q);const v=q.t==='ox'?b.dataset.v:+b.dataset.v;setAns(q,v)});
+  $$('.q[data-qid]').forEach(box=>{const q=Z.list.find(x=>x.id===box.dataset.qid);
+    $$('input[data-v]',box).forEach(inp=>inp.onchange=()=>{if(Z.graded)return;
+      Z.ans[q.id]=q.t==='ms'?$$('input[type=checkbox]:checked',box).map(x=>+x.dataset.v):(q.t==='ox'?inp.dataset.v:+inp.dataset.v);
+      const y=scrollY;draw();scrollTo(0,y)});
+    const sa=$('input.sa',box);if(sa)sa.onchange=()=>{Z.ans[q.id]=sa.value;const y=scrollY;draw();scrollTo(0,y)}});
+  if($('#grade'))$('#grade').onclick=()=>{
+    const un=Z.list.filter(q=>Z.ans[q.id]===undefined||Z.ans[q.id]===''||(Array.isArray(Z.ans[q.id])&&!Z.ans[q.id].length)).length;
+    if(un&&!confirm(`안 푼 문제 ${un}개가 있습니다. 채점할까요?`))return;
+    Z.list.forEach(q=>recordWrong(q,isRight(q,Z.ans[q.id]),true));Z.graded=true;draw();scrollTo(0,0)}}
+
+/* ================= 검사(규칙) ================= */
+function lintAll(){
+  const out=[];const W=(where,msg)=>out.push({where,msg});
+  for(const n of P.notes){
+    n.items.forEach((it,i)=>{const w=`${n.title} #${i+1}`;
+      const segsOf=it.k==='tbl'?it.rows.flat():[it.s];
+      segsOf.forEach(s=>{const t=plain(s);
+        if(/\{\{|\}\}/.test(t))W(w,'남은 {{ }} 표시가 있음: '+t.slice(0,30));
+        if(/[<>≥≤]/.test(t))W(w,'부등호는 말로 풀어 쓰기: '+t.slice(0,30));
+        if(/[가-힣A-Za-z0-9] \(/.test(t))W(w,'괄호는 앞 글자와 붙여 쓰기: '+t.slice(0,30));
+        s.forEach(x=>{if(x[0]==='b'&&!x[1].trim())W(w,'빈칸 정답이 비어 있음')})});
+      // 나란한 항목은 전부 빈칸 / 전부 비빈칸
+      if(it.k==='li'){const prev=n.items[i-1];
+        if(prev&&prev.k==='li'&&prev.l===it.l&&hasBlank(prev.s)!==hasBlank(it.s)&&it.l>0)
+          W(w,'같은 레벨 나란한 항목의 빈칸 여부가 다름: "'+plain(prev.s).slice(0,14)+'" / "'+plain(it.s).slice(0,14)+'"')}
+    })}
+  const seen=new Map();
+  flat().forEach(q=>{const w=`문제 ${q.chap}단원 ${TYPES[q.t]} ${q.id.split(':')[2]*1+1}번`;
+    if(!q.q||!q.q.trim())W(w,'문제 문장이 비어 있음');
+    if(!q.e||!q.e.trim())W(w,'해설이 비어 있음');
+    if(q.t==='mc'||q.t==='ms'){if(!q.o||q.o.length!==5)W(w,'선택지가 5개가 아님');
+      const a=[].concat(q.a);if(q.a===undefined||a.some(x=>!(x>=0&&x<(q.o||[]).length)))W(w,'정답 번호가 선택지 범위를 벗어남');
+      if(q.o&&new Set(q.o.map(norm)).size<q.o.length)W(w,'같은 선택지가 중복됨')}
+    if(q.t==='ox'&&!['O','X'].includes(q.a))W(w,'OX 정답이 O/X가 아님');
+    const k=norm(q.q);if(seen.has(k))W(w,'중복 문제: '+seen.get(k));else seen.set(k,w)});
+  return out}
+function renderLint(){const r=lintAll();
+  return `<div class="bar"><b>규칙 검사</b> <span class="muted">${r.length?r.length+'건':'문제 없음'}</span></div>
+  <ul class="lint">${r.slice(0,300).map(x=>`<li><b>${esc(x.where)}</b> <span class="w">${esc(x.msg)}</span></li>`).join('')}</ul>${r.length>300?'<p class="muted">300건까지만 표시</p>':''}`}
+
+/* ================= 데이터 탭 ================= */
+function renderData(){
+  const nQ=flat().length;
+  return `<div class="bar"><b>불러오기</b> <input type="file" id="file" accept=".json" multiple>
+    <span class="muted">노트 JSON, 문제은행 JSON, 프로젝트 JSON을 자동으로 구분합니다.</span></div>
+  <p>claude.ai에서 만든 JSON을 붙여넣기:</p><textarea id="paste" placeholder='{"title":"…","items":[…]} 또는 {"1":{"mc":[…],"ms":[],"ox":[],"sa":[]}}'></textarea>
+  <p><button class="b" id="pasteGo">붙여넣은 JSON 추가</button> <span id="imsg" class="muted"></span></p>
+  <div class="bar" style="margin-top:20px"><b>내보내기</b>
+    <button class="b" id="exAll">프로젝트 전체</button>
+    <button class="b" id="exNote">현재 노트</button>
+    <button class="b" id="exBank">문제은행</button></div>
+  <p class="muted">노트 ${P.notes.length}개 · 문제 ${nQ}개 · 오답 ${Object.keys(P.wrong).length}개 (브라우저 localStorage에 자동 저장)</p>
+  <p><button class="b" id="delNote">현재 노트 삭제</button> <button class="b" id="clrWrong">오답 기록 지우기</button> <button class="b" id="reset">전체 초기화</button></p>`}
+function bindData(){
+  const msg=m=>{$('#imsg').textContent=Array.isArray(m)?m.join(' / '):m;};
+  $('#file').onchange=async e=>{const m=await importFiles(e.target.files);draw();$('#imsg')&&msg(m)};
+  $('#pasteGo').onclick=()=>{try{msg(importObj(JSON.parse($('#paste').value),'붙여넣기'));save();$('#paste').value=''}catch(e){msg('실패: '+e.message)}};
+  $('#exAll').onclick=()=>download('study_project.json',P);
+  $('#exNote').onclick=()=>{const n=curNote();n&&download((n.title||'note')+'.json',{title:n.title,items:n.items})};
+  $('#exBank').onclick=()=>download('bank.json',P.bank);
+  $('#delNote').onclick=()=>{const n=curNote();if(n&&confirm(`"${n.title}" 노트를 삭제할까요? (내보낸 파일이 없으면 복구할 수 없음)`)){P.notes=P.notes.filter(x=>x!==n);ui.noteId=null;save();draw()}};
+  $('#clrWrong').onclick=()=>{P.wrong={};save();draw()};
+  $('#reset').onclick=()=>{if(confirm('모든 데이터를 지울까요?')&&confirm('정말 지울까요? 내보내기 안 한 내용은 사라집니다.')){P={notes:[],bank:{},wrong:{},prog:{}};save();draw()}};
+}
+
+/* ================= 라우팅 ================= */
+function draw(){
+  const app=$('#app');
+  $$('header button').forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));
+  if(ui.tab==='note'){app.innerHTML=renderNote();bindNote()}
+  else if(ui.tab==='quiz'){app.innerHTML=renderQuiz();bindQuiz()}
+  else if(ui.tab==='lint'){app.innerHTML=renderLint()}
+  else{app.innerHTML=renderData();bindData()}
+}
+$$('header button').forEach(b=>b.onclick=()=>{ui.tab=b.dataset.tab;draw()});
+draw();
 </script>
 </body>
 </html>
